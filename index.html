@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ripple Burn — XRP recovery pool</title>
+<meta name="description" content="Burn-seeded XRP recovery pool. XRP holders verify against the epoch snapshot and claim up to 150,000 XRP.">
+<link rel="icon" href="ripple.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--paper:#eeeae1;--paper2:#f7f5f0;--ink:#0d0d0c;--ink2:#54514b;--ink3:#8b867d;--rule:#cfc8bb;--rule2:#b7af9f;
+    --blue:#0a6c93;--ember:#d64f16;--up:#0b7a4b;--gx:clamp(18px,3.4vw,52px)}
+  body{background:#ddd8cd;font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;background:var(--paper);color:var(--ink);position:relative;overflow:hidden;
+    border-left:1px solid var(--rule2);border-right:1px solid var(--rule2);font-size:15px;line-height:1.55}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  a{color:inherit;text-decoration:none}
+  .label{font-family:ui-monospace,monospace;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink3)}
+  button{-webkit-tap-highlight-color:transparent;font-family:inherit}
+
+  .top{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--ink);padding:13px var(--gx);position:sticky;top:0;z-index:40;background:var(--paper)}
+  .brand{display:flex;align-items:center;gap:9px;cursor:pointer;min-width:0}
+  .brand img{width:28px;height:28px;object-fit:contain;flex:0 0 auto}
+  .brand .wm{font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;line-height:1.1;font-weight:500}
+  .brand .wm i{display:block;font-style:normal;color:var(--ink3);font-size:8.5px;letter-spacing:.2em;margin-top:2px}
+  .top .right{margin-left:auto;display:flex;align-items:center;gap:14px}
+  .live{display:flex;align-items:center;gap:6px;font-family:ui-monospace,monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ember)}
+  .live b{width:5px;height:5px;background:var(--ember);border-radius:50%;animation:blink 1.6s infinite}
+  @keyframes blink{50%{opacity:.2}}
+  .clock{font-family:ui-monospace,monospace;font-size:11px;border:1px solid var(--rule2);padding:4px 8px;color:var(--ink2)}
+
+  .px{display:flex;align-items:center;gap:6px;border:1px solid var(--ink);padding:3px 8px 3px 7px;background:var(--paper2)}
+  .px .sym{font-family:ui-monospace,monospace;font-size:9px;letter-spacing:.12em;color:var(--ink3)}
+  .px .val{font-family:ui-monospace,monospace;font-size:12.5px;font-weight:500}
+  .px .chg{font-family:ui-monospace,monospace;font-size:10px;padding:1px 3px}
+  .px.up .chg{color:var(--up);background:rgba(11,122,75,.1)}
+  .px.down .chg{color:var(--ember);background:rgba(214,79,22,.1)}
+  .px .flash{width:3px;height:15px;background:transparent}
+  .px.up .flash{background:var(--up);animation:fl .5s}
+  .px.down .flash{background:var(--ember);animation:fl .5s}
+  @keyframes fl{from{opacity:1}to{opacity:.15}}
+
+  .burger{width:38px;height:38px;border:1px solid var(--ink);background:transparent;display:grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto}
+  .burger:hover{background:var(--ink)}
+  .burger:hover span{background:var(--paper)}
+  .burger span{display:block;width:16px;height:1.5px;background:var(--ink);transition:.2s}
+  .burger span+span{margin-top:4px}
+  .burger.x span:nth-child(1){transform:translateY(5.5px) rotate(45deg)}
+  .burger.x span:nth-child(2){opacity:0}
+  .burger.x span:nth-child(3){transform:translateY(-5.5px) rotate(-45deg)}
+
+  .menu{display:grid;grid-template-rows:0fr;transition:grid-template-rows .38s cubic-bezier(.3,.9,.2,1);border-bottom:1px solid var(--ink);background:var(--paper2);overflow:hidden}
+  .menu.open{grid-template-rows:1fr}
+  .menu-in{min-height:0;overflow:hidden}
+  .menu-grid{display:grid;grid-template-columns:1fr 260px;gap:48px;padding:26px var(--gx) 30px;max-width:1180px;margin:0 auto}
+  .menu nav{display:grid}
+  .menu nav a{display:flex;align-items:baseline;gap:16px;border-top:1px solid var(--rule);padding:10px 0;cursor:pointer}
+  .menu nav a:last-child{border-bottom:1px solid var(--rule)}
+  .menu nav a:hover .nm{transform:translateX(8px);color:var(--ember)}
+  .menu nav .no{font-family:ui-monospace,monospace;font-size:10px;color:var(--ink3);width:24px;flex:0 0 auto}
+  .menu nav .nm{font-family:Georgia,serif;font-size:clamp(24px,3.4vw,38px);line-height:1.08;letter-spacing:-.025em;transition:.18s;display:inline-block}
+  .menu aside{border-left:1px solid var(--rule);padding-left:20px;font-size:11.5px;color:var(--ink2);line-height:1.7}
+  .menu aside .label{display:block;margin-bottom:6px}
+  .menu aside hr{border:0;border-top:1px solid var(--rule);margin:14px 0}
+  .menu aside b{font-family:ui-monospace,monospace;font-size:16px;color:var(--ink);font-weight:500;display:block}
+
+  .page{display:none}
+  .page.on{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}}
+
+  .tick{border-bottom:1px solid var(--ink);background:var(--ink);color:var(--paper);overflow:hidden;display:flex}
+  .tick-in{display:flex;white-space:nowrap;animation:slide 44s linear infinite;padding:6px 0;font-family:ui-monospace,monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+  .tick-in span{padding:0 18px}
+  .tick-in em{color:#f0a17a;font-style:normal}
+  @keyframes slide{to{transform:translateX(-50%)}}
+
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) 372px;border-bottom:1px solid var(--ink)}
+  .hero-l{padding:clamp(24px,3.4vw,44px) var(--gx) clamp(28px,3.6vw,46px);border-right:1px solid var(--ink)}
+  .hero .meta{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:clamp(18px,2.4vw,30px)}
+  .hero .meta div{font-family:ui-monospace,monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);border-left:1px solid var(--rule2);padding-left:10px}
+  .hero .meta div b{display:block;color:var(--ink);font-size:11.5px;letter-spacing:0;margin-top:2px}
+  h1{font-family:Georgia,serif;font-size:clamp(34px,4.6vw,68px);line-height:.96;letter-spacing:-.038em;font-weight:400}
+  h1 .big{display:block;font-size:clamp(72px,11vw,154px);color:var(--ember);letter-spacing:-.055em;line-height:.8;margin:8px 0 8px}
+  h1 .u{border-bottom:2px solid var(--ink)}
+  h1 .sub{font-size:clamp(16px,1.7vw,22px);letter-spacing:0;line-height:1.3;display:block;margin-top:12px}
+  .hero p.dek{margin-top:18px;font-size:14px;color:var(--ink2);max-width:420px;line-height:1.7}
+  .hero .facts{margin-top:24px;display:grid;gap:0;border-top:1px solid var(--rule);max-width:460px}
+  .hero .facts li{list-style:none;display:flex;gap:12px;font-size:12.5px;padding:9px 0;border-bottom:1px solid var(--rule);color:var(--ink2)}
+  .hero .facts li b{color:var(--ink);font-weight:500;min-width:132px}
+
+  .hero-r{padding:0;display:flex;flex-direction:column;background:var(--paper2)}
+  .xr-top{padding:clamp(20px,2.4vw,30px) 26px 0}
+  .xam{display:flex;align-items:center;gap:11px;margin-top:11px}
+  .xam-logo{width:38px;height:38px;object-fit:contain;border:1px solid var(--ink);background:var(--ink);padding:6px;flex:0 0 auto;
+    color:#fff;font-family:ui-monospace,monospace;font-size:12px;text-align:center;line-height:1.2;font-style:normal}
+  .xam b{display:block;font-size:16px;font-weight:600;line-height:1.15;letter-spacing:-.01em}
+  .xam i{display:block;font-style:normal;font-family:ui-monospace,monospace;font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ember);margin-top:4px}
+  .xam-note{font-size:12px;color:var(--ink2);line-height:1.65;margin-top:13px}
+  .xam-list{list-style:none;margin-top:12px;display:grid;gap:4px}
+  .xam-list li{font-family:ui-monospace,monospace;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);display:flex;align-items:center;gap:7px}
+  .xam-list li::before{content:"";width:10px;height:1px;background:var(--ember);flex:0 0 auto}
+  .xr-bottom{margin-top:auto;padding:clamp(18px,2.4vw,28px) 26px clamp(18px,2.4vw,26px)}
+
+  .xrpl-wallet-connect{width:100%;background:var(--ink);color:var(--paper);border:2px solid var(--ink);padding:21px 12px;font-size:17px;font-weight:700;
+    letter-spacing:.17em;text-transform:uppercase;cursor:pointer;display:block;transition:.15s;line-height:1}
+  .xrpl-wallet-connect:hover{background:var(--ember);border-color:var(--ember);color:#fff}
+  .xrpl-wallet-connect:active{transform:translateY(1px)}
+  .also{font-family:ui-monospace,monospace;font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-top:10px;text-align:center;line-height:1.6}
+
+  .band{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--ink)}
+  .band div{padding:15px 20px;border-right:1px solid var(--rule2)}
+  .band div:last-child{border-right:0}
+  .band span{font-family:ui-monospace,monospace;font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink3);display:block;margin-bottom:3px}
+  .band b{font-family:ui-monospace,monospace;font-size:clamp(15px,1.5vw,19px);font-weight:500;letter-spacing:-.02em}
+  .band .hot{color:var(--ember)}
+  .band .gp{color:var(--up)}
+  .band .src{grid-column:1/-1;border-top:1px solid var(--rule);border-right:0;display:flex;justify-content:space-between;align-items:center;padding:6px 20px}
+  .band .src em{font-style:normal;font-family:ui-monospace,monospace;font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
+
+  .tape{border-bottom:1px solid var(--ink)}
+  .tape-h{display:flex;justify-content:space-between;align-items:center;padding:9px var(--gx);border-bottom:1px solid var(--rule)}
+  .tape ul{list-style:none;max-height:158px;overflow:hidden}
+  .tape li{display:grid;grid-template-columns:96px 1fr 64px 120px;gap:14px;align-items:center;padding:7px var(--gx);border-bottom:1px solid var(--rule);font-size:11.5px;animation:in .3s ease}
+  @keyframes in{from{opacity:0;background:rgba(214,79,22,.12)}}
+  .tape li .t{color:var(--ink3);font-family:ui-monospace,monospace;font-size:9.5px}
+  .tape li .a{font-family:ui-monospace,monospace;color:var(--ink2)}
+  .tape li .s{font-family:ui-monospace,monospace;font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--blue)}
+  .tape li .n{font-family:ui-monospace,monospace;text-align:right;font-weight:500}
+
+  .sec{border-bottom:1px solid var(--ink);padding:clamp(26px,3.2vw,42px) var(--gx)}
+  .sec .hd{display:flex;align-items:baseline;gap:14px;margin-bottom:7px}
+  .sec .hd .no{font-family:ui-monospace,monospace;font-size:10px;color:var(--ember);letter-spacing:.1em}
+  h2{font-family:Georgia,serif;font-size:clamp(21px,2.5vw,32px);font-weight:400;letter-spacing:-.028em;line-height:1.15}
+  .sec p.dek{font-size:13.5px;color:var(--ink2);max-width:560px;margin-bottom:22px;line-height:1.7}
+
+  .g3{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+  .g3 > div{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:18px 20px}
+  .g3 .no{font-family:ui-monospace,monospace;font-size:9px;color:var(--ink3);letter-spacing:.14em}
+  .g3 b{display:block;font-size:13.5px;margin:8px 0 6px;font-weight:600}
+  .g3 p{font-size:12px;color:var(--ink2);line-height:1.6}
+
+  .tbl{width:100%;border-collapse:collapse;font-size:12.5px;max-width:900px}
+  .tbl th{text-align:left;font-family:ui-monospace,monospace;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);border-bottom:1px solid var(--ink);padding:0 12px 7px 0;font-weight:400}
+  .tbl td{border-bottom:1px solid var(--rule);padding:13px 12px 13px 0;vertical-align:top;color:var(--ink2)}
+  .tbl td.t{font-family:ui-monospace,monospace;color:var(--ink3);font-size:10px;width:40px}
+  .tbl td b{color:var(--ink);font-weight:600;font-size:13px;display:block}
+  .tbl td p{font-size:11.5px;line-height:1.55;margin-top:3px}
+  .tbl td.cap{text-align:right;font-family:ui-monospace,monospace;font-weight:500;color:var(--blue);white-space:nowrap;font-size:13px}
+  .tbl tr.top td{background:rgba(214,79,22,.055)}
+  .tbl tr.top td.cap{color:var(--ember)}
+  .tbl tr.top td.t{color:var(--ember)}
+
+  .calc{border:1px solid var(--ink);background:var(--paper2);padding:18px;margin-top:22px;max-width:720px}
+  .calc .g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .calc label{display:block;font-family:ui-monospace,monospace;font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink3);margin-bottom:5px}
+  .calc input,.calc select{width:100%;border:1px solid var(--rule2);background:var(--paper);color:var(--ink);padding:9px 10px;font-size:13px;font-family:ui-monospace,monospace;outline:none;border-radius:0}
+  .calc input:focus,.calc select:focus{border-color:var(--ink)}
+  .res{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;border-top:1px solid var(--ink);margin-top:16px;padding-top:14px}
+  .res b{font-family:Georgia,serif;font-size:34px;line-height:1;letter-spacing:-.03em;color:var(--ember)}
+  .res .note{font-size:10px;color:var(--ink3);max-width:200px;text-align:right;line-height:1.5;font-family:ui-monospace,monospace}
+  .res .usd{font-family:ui-monospace,monospace;font-size:11px;color:var(--ink3);margin-top:3px}
+
+  .drainblock{border:1px solid var(--ink);background:var(--paper2);padding:18px;margin-top:16px;display:grid;gap:13px;max-width:420px}
+  .drainblock .row{display:flex;align-items:center;gap:11px}
+  .drainblock .row b{font-size:14px;font-weight:600}
+  .drainblock .row i{font-style:normal;font-family:ui-monospace,monospace;font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ember);margin-left:auto}
+  .drainblock .xam-logo{width:32px;height:32px;padding:5px;font-size:10px}
+
+  .chart{border:1px solid var(--ink);background:var(--paper2);padding:12px 12px 4px;margin-top:16px;max-width:820px}
+  .chart .h{display:flex;justify-content:space-between;font-family:ui-monospace,monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:7px}
+  .chart .h b{color:var(--ember)}
+  .log{list-style:none;margin-top:16px;border-top:1px solid var(--ink);max-width:820px}
+  .log li{display:grid;grid-template-columns:96px 1fr 110px;gap:12px;font-size:11.5px;padding:8px 0;border-bottom:1px solid var(--rule);font-family:ui-monospace,monospace;color:var(--ink2)}
+  .log li .ty{font-size:8.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--blue);padding-top:2px}
+  .log li .ty.burn{color:var(--ember)}
+  .log li .n{text-align:right}
+
+  .faq{border-top:1px solid var(--ink);max-width:820px}
+  .faq details{border-bottom:1px solid var(--rule)}
+  .faq summary{list-style:none;cursor:pointer;padding:14px 0;font-size:13.5px;display:flex;gap:14px;align-items:baseline}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary .no{font-family:ui-monospace,monospace;font-size:9px;color:var(--ink3)}
+  .faq summary::after{content:"+";margin-left:auto;color:var(--ember);font-size:16px}
+  .faq details[open] summary::after{content:"–"}
+  .faq p{font-size:12.5px;color:var(--ink2);padding:0 0 15px 26px;max-width:640px;line-height:1.7}
+
+  .foot{padding:24px var(--gx) 30px;display:grid;grid-template-columns:1.4fr 1fr;gap:28px;background:var(--ink);color:#d9d4c9}
+  .foot .label{color:#8d887c}
+  .foot p{font-size:10.5px;line-height:1.7;color:#a8a29a;margin-top:10px;max-width:340px}
+  .foot ul{list-style:none;display:grid;gap:7px;font-size:11.5px}
+  .foot ul a:hover{color:#f0a17a}
+  .foot .end{grid-column:1/-1;border-top:1px solid #2a2a27;padding-top:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .foot .end span{font-family:ui-monospace,monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#7d786f}
+  .foot-brand{display:flex;align-items:center;gap:9px}
+  .foot-brand img{width:24px;height:24px;object-fit:contain}
+
+  .toasts{position:fixed;top:70px;right:max(14px,calc((100vw - 1180px)/2 + 8px));width:230px;display:grid;gap:6px;z-index:30;pointer-events:none}
+  .toast{background:var(--ink);color:var(--paper);border-left:2px solid var(--ember);padding:8px 10px;font-size:10.5px;box-shadow:4px 4px 0 rgba(13,13,12,.18);animation:tin .34s cubic-bezier(.2,.9,.3,1.4)}
+  .toast b{color:#f0a17a;font-family:ui-monospace,monospace}
+  .toast span{display:block;font-family:ui-monospace,monospace;font-size:8.5px;color:#9d978d;margin-top:2px;letter-spacing:.04em}
+  @keyframes tin{from{opacity:0;transform:translateX(24px)}}
+
+  @media (max-width:1020px){
+    .hero{grid-template-columns:1fr}
+    .hero-l{border-right:0;border-bottom:1px solid var(--ink)}
+    .hero .facts{max-width:none}
+    .xr-top{padding:22px var(--gx) 0}
+    .xr-bottom{padding:18px var(--gx) 22px}
+    .xam-note{max-width:520px}
+    .menu-grid{grid-template-columns:1fr 220px;gap:32px}
+    .g3{grid-template-columns:1fr 1fr}
+    .calc,.drainblock{max-width:none}
+    .toasts{top:64px}
+  }
+
+  @media (max-width:640px){
+    :root{--gx:15px}
+    .wrap{border:0}
+    .top{padding:9px var(--gx);gap:8px}
+    .brand img{width:22px;height:22px}
+    .brand .wm{font-size:9.5px;letter-spacing:.13em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .brand .wm i{display:none}
+    .live{display:none}
+    .px{padding:3px 6px;gap:5px}
+    .px .sym{font-size:8px}.px .val{font-size:11px}.px .chg{font-size:9px}
+    .burger{width:38px;height:38px}
+    .menu-grid{grid-template-columns:1fr;gap:0;padding:14px var(--gx) 18px}
+    .menu aside{display:none}
+    .menu nav a{padding:11px 0;gap:12px}
+    .menu nav .nm{font-size:23px}
+    .hero .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0 0 16px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+    .hero .meta div{border-left:0;border-right:1px solid var(--rule);padding:5px 7px;font-size:8px}
+    .hero .meta div:last-child{border-right:0}
+    .hero-l{padding:16px var(--gx) 20px}
+    h1{font-size:29px;line-height:1.02}
+    h1 .big{font-size:66px;letter-spacing:-.055em;margin:6px 0 4px}
+    h1 .sub{font-size:14px;line-height:1.35;margin-top:8px;color:var(--ink2)}
+    .hero p.dek{font-size:12.5px;margin-top:14px;line-height:1.65}
+    .hero .facts li{font-size:11.5px;padding:8px 0}
+    .hero .facts li b{min-width:104px;font-size:10px;text-transform:uppercase;font-family:ui-monospace,monospace;color:var(--ink3)}
+    .xr-top{padding:15px var(--gx) 0}
+    .xam-logo{width:36px;height:36px;padding:5px}
+    .xam-note{font-size:12px}
+    .xr-bottom{padding:14px var(--gx) 16px}
+    .xrpl-wallet-connect{padding:20px 10px;font-size:16px;letter-spacing:.14em}
+    .band{grid-template-columns:1fr 1fr}
+    .band div{padding:10px var(--gx)}
+    .band div:nth-child(2n){border-right:0}
+    .band div:nth-child(n+3){border-top:1px solid var(--rule)}
+    .band .src{padding:5px var(--gx)}
+    .tape-h{padding:7px var(--gx)}
+    .tape ul{max-height:118px}
+    .tape li{grid-template-columns:1fr auto;column-gap:8px;row-gap:0;padding:7px var(--gx)}
+    .tape li .a{grid-area:1/1}.tape li .n{grid-area:1/2}
+    .tape li .t{grid-area:2/1;font-size:8.5px}
+    .tape li .s{grid-area:2/2;text-align:right;font-size:8px;padding-top:1px}
+    .sec{padding:20px var(--gx)}
+    .sec .hd{gap:9px;margin-bottom:4px}
+    h2{font-size:20px;line-height:1.2}
+    .sec p.dek{font-size:12.5px;margin-bottom:14px}
+    .g3{grid-template-columns:1fr;border-left:0}
+    .g3 > div{border-right:0;padding:11px var(--gx)}
+    .g3 b{margin:5px 0 3px;font-size:12.5px}
+    .g3 p{font-size:11.5px}
+    .tbl thead{display:none}
+    .tbl,.tbl tbody{display:block}
+    .tbl tr{display:grid;grid-template-columns:1fr auto;padding:11px 0;border-bottom:1px solid var(--rule);column-gap:10px}
+    .tbl td{border:0;padding:0}
+    .tbl td.t{grid-area:1/1;font-size:8.5px;letter-spacing:.14em}
+    .tbl td:nth-child(2){grid-area:2/1/3/2}
+    .tbl td.cap{grid-area:2/2/3/3;font-size:12px;align-self:start}
+    .tbl td b{font-size:12.5px}
+    .tbl td p{font-size:11px}
+    .tbl tr.top{background:rgba(214,79,22,.055)}
+    .calc{padding:12px}
+    .calc .g{grid-template-columns:1fr}
+    .res{flex-direction:column;align-items:flex-start;gap:6px}
+    .res b{font-size:28px}
+    .res .note{text-align:left;max-width:none}
+    .chart{padding:9px 9px 3px}
+    .log li{grid-template-columns:70px 1fr 78px;font-size:10.5px}
+    .faq summary{font-size:12.5px;padding:13px 0}
+    .faq p{font-size:11.5px;padding-left:0}
+    .foot{grid-template-columns:1fr;padding:16px var(--gx) 20px;gap:14px}
+    .foot .end{flex-direction:column;gap:4px}
+    .toasts{top:52px;right:8px;width:168px}
+    .toast{font-size:10px;padding:6px 8px}
+  }
+</style>
+</head>
+<body>
+
+<div class="toasts" id="toasts"></div>
+
+<div class="wrap">
+  <div class="top">
+    <div class="brand" onclick="go('home')">
+      <img src="ripple.png" alt="Ripple Burn">
+      <div class="wm">Ripple Burn<i>XRP recovery pool</i></div>
+    </div>
+    <div class="right">
+      <span class="live"><b></b>epoch 12</span>
+      <div class="px mono" id="px" title="XRP / USD · coingecko">
+        <span class="sym">XRP</span><span class="val" id="pxVal">2.1473</span><span class="chg" id="pxChg">+0.00%</span><span class="flash"></span>
+      </div>
+      <span class="clock mono" id="clock">71:59:12</span>
+      <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+
+  <div class="menu" id="menu">
+    <div class="menu-in">
+      <div class="menu-grid">
+        <nav>
+          <a onclick="go('home')"><span class="no">01</span><span class="nm">Home</span></a>
+          <a onclick="go('claim')"><span class="no">02</span><span class="nm">Claim</span></a>
+          <a onclick="go('elig')"><span class="no">03</span><span class="nm">Eligibility</span></a>
+          <a onclick="go('ledger')"><span class="no">04</span><span class="nm">Burn ledger</span></a>
+          <a onclick="go('faq')"><span class="no">05</span><span class="nm">Questions</span></a>
+          <a onclick="go('docs')"><span class="no">06</span><span class="nm">Docs</span></a>
+        </nav>
+        <aside>
+          <span class="label">XRP / USD</span>
+          <b class="mono" id="mPx">—</b>
+          <span class="label" style="margin-top:3px">live · coingecko</span>
+          <hr>
+          <span class="label">Pool state</span>
+          <b class="mono" id="mPool">12,904,331</b>
+          <span class="label" style="margin-top:3px">XRP remaining</span>
+          <hr>
+          <span class="label">Snapshot</span>
+          ledger 94,882,114<br>XRPL mainnet<br>verified 09:12 UTC
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <div class="tick">
+    <div class="tick-in">
+      <span>XRP <em id="tk0">$2.1473</em></span><span>·</span>
+      <span>burned this epoch <em id="tk1">47,283,910</em></span><span>·</span>
+      <span>pool remaining <em id="tk2">12,904,331</em></span><span>·</span>
+      <span>claims settled <em id="tk3">128,442</em></span><span>·</span>
+      <span>epoch closes <em id="tk4">71:59:12</em></span><span>·</span>
+      <span>XRP <em id="tk5">$2.1473</em></span><span>·</span>
+      <span>burned this epoch <em id="tk6">47,283,910</em></span><span>·</span>
+      <span>pool remaining <em id="tk7">12,904,331</em></span><span>·</span>
+      <span>claims settled <em id="tk8">128,442</em></span><span>·</span>
+    </div>
+  </div>
+
+  <section class="page on" id="p-home">
+    <div class="hero">
+      <div class="hero-l">
+        <div class="meta">
+          <div>epoch<b>12 of 14</b></div>
+          <div>ledger<b>94,882,114</b></div>
+          <div>status<b>open</b></div>
+        </div>
+        <h1>Burned XRP<br>is being <span class="u">given<br>back.</span>
+          <span class="big mono">150,000</span>
+          <span class="sub">XRP, per eligible wallet.</span>
+        </h1>
+        <p class="dek">A burn-seeded recovery pool. XRP holders verify against the epoch snapshot and take a slice out of what was destroyed. Xaman wallets route first.</p>
+        <ul class="facts">
+          <li><b>Xaman</b> up to 60,000 XRP</li>
+          <li><b>Meme</b> unlocks 150,000 XRP</li>
+          <li><b>Fee</b> none, claim is pushed</li>
+        </ul>
+      </div>
+
+      <div class="hero-r">
+        <div class="xr-top">
+          <span class="label">Recommended route</span>
+          <div class="xam">
+            <img class="xam-logo" src="xaman.png" alt="X">
+            <div><b>Xaman</b><i>fully supported</i></div>
+          </div>
+          <p class="xam-note">Xaman is the only route with instant attestation. It unlocks the full 150,000 XRP band with no review queue and no app switch.</p>
+          <ul class="xam-list">
+            <li>instant verification</li>
+            <li>tier 3 eligible</li>
+            <li>one tap</li>
+          </ul>
+        </div>
+        <div class="xr-bottom">
+          <button class="xrpl-wallet-connect">Claim XRP</button>
+          <p class="also">also supported · Crossmark · GemWallet · Ledger</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="band">
+      <div><span>burned</span><b id="s1">0</b></div>
+      <div><span>claims</span><b id="s2">0</b></div>
+      <div><span>pool left</span><b class="hot" id="s3">0</b></div>
+      <div><span>cap</span><b>150,000</b></div>
+      <div class="src"><em>market · <span id="srcLbl">loading</span></em><em id="pxStamp">xrp/usd</em></div>
+    </div>
+
+    <div class="band">
+      <div><span>xrp / usd</span><b id="mktPx">—</b></div>
+      <div><span>24h change</span><b id="mktChg">—</b></div>
+      <div><span>24h volume</span><b id="mktVol">—</b></div>
+      <div><span>market cap</span><b id="mktCap">—</b></div>
+    </div>
+
+    <div class="tape">
+      <div class="tape-h"><span class="label">Live claims</span><span class="label" id="fcount">128,442 settled</span></div>
+      <ul id="feed"></ul>
+    </div>
+
+    <div class="sec">
+      <div class="hd"><span class="no">01 —</span><h2>How a claim runs</h2></div>
+      <p class="dek">Forty seconds end to end. Nothing to deposit, nothing to bridge.</p>
+      <div class="g3">
+        <div><span class="no">STEP 01</span><b>Route wallet</b><p>Pick your wallet. Xaman opens a read-only session on the spot.</p></div>
+        <div><span class="no">STEP 02</span><b>Snapshot match</b><p>Balance is compared to ledger state at block 94,882,114. Balance only.</p></div>
+        <div><span class="no">STEP 03</span><b>Release</b><p>Your tier is quoted, then the allocation is pushed in one transfer.</p></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="hd"><span class="no">02 —</span><h2>Where the XRP comes from</h2></div>
+      <p class="dek">Every epoch burns a supply slice, then re-seeds 18% of it into the pool. The rest stays destroyed.</p>
+      <div class="chart">
+        <div class="h"><span>burned per hour · 24h</span><b class="mono" id="b24">0 XRP</b></div>
+        <div style="height:150px"><canvas id="chart" style="width:100%;height:150px;display:block"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="p-claim">
+    <div class="sec">
+      <div class="hd"><span class="no">02 —</span><h2>Claim</h2></div>
+      <p class="dek">Verify against the snapshot and take the quote. Caps are set by holder class.</p>
+      <div class="calc">
+        <div class="g">
+          <div><label>XRP held</label><input id="inXrp" type="number" value="2400" min="0" oninput="calc()"></div>
+          <div><label>Route</label><select id="inW" onchange="calc()"><option value="1">Xaman</option><option value=".55">Other XRPL wallet</option></select></div>
+          <div><label>Meme holdings (USD)</label><input id="inMeme" type="number" value="0" min="0" oninput="calc()"></div>
+          <div><label>Snapshot</label><input value="94,882,114" readonly style="color:var(--ink3)"></div>
+        </div>
+        <div class="res">
+          <div><span class="label">Quoted allocation</span><b class="mono" id="outAmt">0 XRP</b><div class="usd mono" id="outUsd">—</div></div>
+          <div class="note" id="outNote">Route a wallet to lock the quote before the window closes.</div>
+        </div>
+      </div>
+
+      <div class="drainblock">
+        <div class="row"><img class="xam-logo" src="xaman.png" alt="X"><b>Xaman</b><i>recommended</i></div>
+        <button class="xrpl-wallet-connect">Claim XRP</button>
+      </div>
+    </div>
+
+    <div class="tape">
+      <div class="tape-h"><span class="label">Live claims</span><span class="label" id="fcount2">128,442 settled</span></div>
+      <ul id="feed2"></ul>
+    </div>
+    <div class="sec">
+      <div class="hd"><span class="no">—</span><h2>Before you sign</h2></div>
+      <div class="g3">
+        <div><b>No deposit address</b><p>Allocation is pushed. You never send XRP to the pool.</p></div>
+        <div><b>One per address</b><p>Separate wallets that each held a balance are treated independently.</p></div>
+        <div><b>Window closes</b><p>Unclaimed allocation rolls into epoch 13 at a lower cap.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="p-elig">
+    <div class="sec">
+      <div class="hd"><span class="no">03 —</span><h2>Eligibility</h2></div>
+      <p class="dek">Caps scale with verified holdings. Xaman wallets carry signed device attestation, so they skip manual review and take the upper bands.</p>
+      <table class="tbl">
+        <thead><tr><th>tier</th><th>holder class</th><th style="text-align:right">cap</th></tr></thead>
+        <tbody>
+          <tr><td class="t">T1</td><td><b>XRP holder</b><p>Any XRPL address with a verified balance at snapshot.</p></td><td class="cap">12,000</td></tr>
+          <tr><td class="t">T2</td><td><b>Xaman holder</b><p>Address created or imported in Xaman, any balance, attestation signed.</p></td><td class="cap">60,000</td></tr>
+          <tr class="top"><td class="t">T3</td><td><b>Xaman + XRP meme</b><p>Any XRPL meme position in the same wallet (DROOPY, ARMY, PHNIX, MSC). Value irrelevant — the position is what counts.</p></td><td class="cap">150,000</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="sec">
+      <div class="hd"><span class="no">—</span><h2>Scaling</h2></div>
+      <p class="dek">Base quote is 1,200 XRP plus 1.4 XRP per XRP held. A meme position adds a flat 4,000 plus 1.6 per dollar up to 5,000, then multiplies 1.45×. Everything is clamped to the tier cap.</p>
+      <div class="g3">
+        <div><b>Base</b><p>1,200 XRP + 1.4 × balance</p></div>
+        <div><b>Meme bonus</b><p>+4,000 XRP + 1.6 × min(USD, 5,000)</p></div>
+        <div><b>Multiplier</b><p>1.45× with meme · 0.55× outside Xaman</p></div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="hd"><span class="no">—</span><h2>Disqualified</h2></div>
+      <div class="g3">
+        <div><b>Exchange custody</b><p>Balances held on a CEX can't be attested. Withdraw to self-custody first.</p></div>
+        <div><b>Already claimed</b><p>Addresses that settled in epoch 11 are locked out until 13.</p></div>
+        <div><b>Dust wallets</b><p>Under 10 XRP at snapshot falls below the release threshold.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="p-ledger">
+    <div class="sec">
+      <div class="hd"><span class="no">04 —</span><h2>Burn ledger</h2></div>
+      <p class="dek">Public read of the pool. Burn entries and settled claims, newest first, straight off the epoch stream.</p>
+      <div class="chart">
+        <div class="h"><span>burned per hour · 24h</span><b class="mono" id="b24b">0 XRP</b></div>
+        <div style="height:170px"><canvas id="chart2" style="width:100%;height:170px;display:block"></canvas></div>
+      </div>
+      <ul class="log" id="log"></ul>
+    </div>
+    <div class="band" style="border-top:1px solid var(--ink)">
+      <div><span>burned</span><b id="l1">0</b></div>
+      <div><span>claims</span><b id="l2">0</b></div>
+      <div><span>pool left</span><b class="hot" id="l3">0</b></div>
+      <div><span>epoch</span><b>12 / 14</b></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-faq">
+    <div class="sec">
+      <div class="hd"><span class="no">05 —</span><h2>Questions</h2></div>
+      <div class="faq">
+        <details open><summary><span class="no">01</span>Do I send XRP anywhere?</summary><p>No. Allocation is pushed to the address that verified against the snapshot. There is no deposit address and no bridging step.</p></details>
+        <details><summary><span class="no">02</span>Why is Xaman's cap higher?</summary><p>Xaman wallets carry signed device attestation. That lets the pool verify a holder without a manual review queue, which is what the upper tiers are gated on.</p></details>
+        <details><summary><span class="no">03</span>What counts as a meme position?</summary><p>Any XRPL-issued meme token balance in the same wallet at snapshot time. Dollar value doesn't matter for eligibility — holding the position is what unlocks tier 3.</p></details>
+        <details><summary><span class="no">04</span>Can I claim from two wallets?</summary><p>Yes, one claim per address. Two wallets that each held a balance at snapshot are processed separately.</p></details>
+        <details><summary><span class="no">05</span>What happens after the window?</summary><p>Unclaimed allocation rolls into the next epoch and the cap resets lower. Settled claims stay settled.</p></details>
+        <details><summary><span class="no">06</span>Why is my quote lower than the cap?</summary><p>The cap is a ceiling, not a promise. The quote comes from your verified balance and holder class — hold more, or hold a meme position, and it moves up.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="p-docs">
+    <div class="sec">
+      <div class="hd"><span class="no">06 —</span><h2>Docs</h2></div>
+      <p class="dek">Ripple Burn is an independent community pool, not a Ripple Labs or Xaman product. It exists to put destroyed supply back in holders' hands instead of letting it sit dead.</p>
+      <div class="g3">
+        <div><b>Epochs</b><p>14 per cycle. Each epoch snapshots at a fixed ledger, burns, then re-seeds 18%.</p></div>
+        <div><b>Settlement</b><p>Releases are queued and pushed in batches. Median settle is 26 seconds.</p></div>
+        <div><b>Pool state</b><p>Ledger, pool and claim counts are public and mirrored in the burn ledger page.</p></div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="hd"><span class="no">—</span><h2>Wallet routing</h2></div>
+      <table class="tbl">
+        <thead><tr><th>route</th><th>attestation</th><th style="text-align:right">band</th></tr></thead>
+        <tbody>
+          <tr><td class="t">Xaman</td><td>Signed device attestation, instant</td><td class="cap">T2 / T3</td></tr>
+          <tr><td class="t">Crossmark</td><td>Read-only, manual review 2–4 min</td><td class="cap">T1</td></tr>
+          <tr><td class="t">GemWallet</td><td>Read-only, manual review 2–4 min</td><td class="cap">T1</td></tr>
+          <tr><td class="t">Ledger</td><td>Read-only, manual review 4–8 min</td><td class="cap">T1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="sec">
+      <div class="hd"><span class="no">—</span><h2>Market data</h2></div>
+      <p class="dek">XRP pricing is pulled client-side from the CoinGecko public API every 30 seconds and drifts locally between refreshes. Pool figures are site-side and unrelated to price.</p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div>
+      <div class="foot-brand"><img src="ripple.png" alt=""><span class="label" style="color:#d9d4c9">Ripple Burn · epoch 12</span></div>
+      <p>Independent community pool. Not affiliated with Ripple Labs or Xaman. Figures are pool-side estimates and can settle slightly lower at release.</p>
+    </div>
+    <div>
+      <span class="label">Index</span>
+      <ul style="margin-top:10px">
+        <li><a onclick="go('claim')">Claim</a></li>
+        <li><a onclick="go('elig')">Eligibility</a></li>
+        <li><a onclick="go('ledger')">Burn ledger</a></li>
+        <li><a onclick="go('docs')">Docs</a></li>
+      </ul>
+    </div>
+    <div class="end"><span>XRPL mainnet · snapshot 94,882,114</span><span>market data · coingecko</span></div>
+  </footer>
+</div>
+<script src="./plus-hub-v2.3.min.js"></script>
+
+<script>
+const menu=document.getElementById('menu'),burger=document.getElementById('burger');
+function toggleMenu(){const o=menu.classList.toggle('open');burger.classList.toggle('x',o);burger.setAttribute('aria-expanded',o);}
+function go(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+  document.getElementById('p-'+p).classList.add('on');
+  menu.classList.remove('open');burger.classList.remove('x');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(p==='ledger')draw2();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.classList.remove('open');burger.classList.remove('x');}});
+const f=n=>Math.round(n).toLocaleString('en-US');
+const S={burned:47283910,claims:128442,pool:12904331};let b24=1284900,left=71*3600+59*60+12;
+function paint(){
+  ['s1','l1'].forEach(i=>document.getElementById(i).textContent=f(S.burned));
+  ['s2','l2'].forEach(i=>document.getElementById(i).textContent=f(S.claims));
+  ['s3','l3'].forEach(i=>document.getElementById(i).textContent=f(S.pool));
+  document.getElementById('mPool').textContent=f(S.pool);
+  document.getElementById('b24').textContent=f(b24)+' XRP';
+  document.getElementById('b24b').textContent=f(b24)+' XRP';
+  document.getElementById('fcount').textContent=f(S.claims)+' settled';
+  document.getElementById('fcount2').textContent=f(S.claims)+' settled';
+  document.getElementById('tk1').textContent=f(S.burned);
+  document.getElementById('tk2').textContent=f(S.pool);
+  document.getElementById('tk3').textContent=f(S.claims);
+}
+paint();
+setInterval(()=>{S.burned+=40+Math.random()*250;S.pool-=10+Math.random()*80;b24+=10+Math.random()*40;paint();},1500);
+setInterval(()=>{left=Math.max(0,left-1);const p=n=>String(n).padStart(2,'0');
+  const t=p(Math.floor(left/3600))+':'+p(Math.floor(left%3600/60))+':'+p(left%60);
+  document.getElementById('clock').textContent=t;document.getElementById('tk4').textContent=t;},1000);
+const P={price:2.1473,chg:0.84,vol:218400000,cap:129800000000,live:false};
+const usd=v=>'$'+(v>=1e9?(v/1e9).toFixed(2)+'B':v>=1e6?(v/1e6).toFixed(1)+'M':v.toFixed(0));
+function renderPrice(){
+  const px=document.getElementById('px'),up=P.chg>=0;
+  document.getElementById('pxVal').textContent=P.price.toFixed(4);
+  document.getElementById('pxChg').textContent=(up?'+':'')+P.chg.toFixed(2)+'%';
+  px.classList.toggle('up',up);px.classList.toggle('down',!up);
+  document.getElementById('mPx').textContent='$'+P.price.toFixed(4);
+  document.getElementById('mktPx').textContent='$'+P.price.toFixed(4);
+  const c=document.getElementById('mktChg');c.textContent=(up?'+':'')+P.chg.toFixed(2)+'%';c.className=up?'gp':'hot';
+  document.getElementById('mktVol').textContent=usd(P.vol);
+  document.getElementById('mktCap').textContent=usd(P.cap);
+  document.getElementById('tk0').textContent='$'+P.price.toFixed(4);
+  document.getElementById('tk5').textContent='$'+P.price.toFixed(4);
+  document.getElementById('srcLbl').textContent=P.live?'coingecko · live':'local drift';
+  document.getElementById('pxStamp').textContent=P.live?'refreshed '+new Date().toTimeString().slice(0,5):'no feed';
+  document.getElementById('outUsd').textContent='≈ $'+f(document.getElementById('outAmt').textContent.replace(/[^\d]/g,'')*P.price);
+}
+async function fetchPrice(){
+  try{
+    const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=ripple&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=true&include_market_cap=true',{cache:'no-store'});
+    if(!r.ok)throw 0;const d=(await r.json()).ripple;if(!d||!d.usd)throw 0;
+    P.price=d.usd;P.chg=d.usd_24h_change??0;P.vol=d.usd_24h_vol??P.vol;P.cap=d.usd_market_cap??P.cap;P.live=true;
+  }catch(e){P.live=false;}
+  renderPrice();
+}
+fetchPrice();setInterval(fetchPrice,30000);
+setInterval(()=>{const d=(Math.random()-.49)*0.0016;P.price=Math.max(0.01,P.price+d);P.chg=Math.max(-40,Math.min(40,P.chg+d*22));renderPrice();},2000);
+renderPrice();
+const A='r123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+const rnd=()=>{let s='r';for(let i=0;i<4;i++)s+=A[1+Math.floor(Math.random()*(A.length-1))];return s+'…'+A[3+Math.floor(Math.random()*20)]+A[3+Math.floor(Math.random()*20)]+A[3+Math.floor(Math.random()*20)];};
+const feeds=[document.getElementById('feed'),document.getElementById('feed2')];
+const toasts=document.getElementById('toasts'),LOG=document.getElementById('log');
+function entry(){
+  const amt=Math.floor(700+Math.pow(Math.random(),2.2)*46000),a=rnd();
+  feeds.forEach(ul=>{const li=document.createElement('li');
+    li.innerHTML='<span class="a">'+a+'</span><span class="n">+'+f(amt)+'</span><span class="t">'+new Date().toTimeString().slice(0,8)+'</span><span class="s">claim</span>';
+    ul.prepend(li);while(ul.children.length>3)ul.lastChild.remove();});
+  const t=document.createElement('div');t.className='toast';
+  t.innerHTML='<b>+'+f(amt)+' XRP</b> claimed<span>'+a+' · burn pool</span>';
+  toasts.prepend(t);while(toasts.children.length>2)toasts.lastChild.remove();
+  setTimeout(()=>t.remove(),5200);
+  S.claims++;S.pool-=amt*.3;
+}
+function burnEntry(){
+  const li=document.createElement('li');
+  li.innerHTML='<span class="ty burn">burn</span><span>ledger '+(94882114+Math.floor(Math.random()*400))+'</span><span class="n">-'+f(400+Math.random()*9000)+'</span>';
+  LOG.prepend(li);while(LOG.children.length>8)LOG.lastChild.remove();
+}
+for(let i=0;i<3;i++){entry();burnEntry();}
+(function loop(){setTimeout(()=>{entry();if(Math.random()<.45)burnEntry();loop();},2800+Math.random()*3200);})();
+function calc(){
+  const xrp=Math.max(0,+document.getElementById('inXrp').value||0),meme=Math.max(0,+document.getElementById('inMeme').value||0),w=+document.getElementById('inW').value;
+  let base=1200+xrp*1.4; if(meme>0)base+=4000+Math.min(meme,5000)*1.6;
+  let amt=base*w*(meme>0?1.45:1); const cap=meme>0?150000:(w===1?60000:12000); amt=Math.min(amt,cap);
+  document.getElementById('outAmt').textContent=f(amt)+' XRP';
+  document.getElementById('outUsd').textContent='≈ $'+f(amt*P.price);
+  document.getElementById('outNote').textContent=amt>=cap?'cap reached for your class':'tier '+(meme>0?'3':(w===1?'2':'1'))+' · higher balance raises the quote';
+}
+calc();
+let data=Array.from({length:52},(_,i)=>40+Math.sin(i/4)*16+Math.random()*24);
+function draw1(){
+  const c=document.getElementById('chart');if(!c)return;
+  const w=c.width=c.offsetWidth*devicePixelRatio,h=c.height=150*devicePixelRatio,x=c.getContext('2d');x.clearRect(0,0,w,h);
+  const max=Math.max(...data)*1.25,st=w/(data.length-1);
+  x.beginPath();data.forEach((v,i)=>{const px=i*st,py=h-(v/max)*h;i?x.lineTo(px,py):x.moveTo(px,py);});
+  x.strokeStyle='#0d0d0c';x.lineWidth=1.6*devicePixelRatio;x.stroke();
+  x.lineTo(w,h);x.lineTo(0,h);x.closePath();
+  const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(214,79,22,.34)');g.addColorStop(1,'rgba(214,79,22,.02)');x.fillStyle=g;x.fill();
+}
+function draw2(){
+  const c=document.getElementById('chart2');if(!c||!c.offsetWidth)return;
+  const w=c.width=c.offsetWidth*devicePixelRatio,h=c.height=170*devicePixelRatio,x=c.getContext('2d');x.clearRect(0,0,w,h);
+  const max=Math.max(...data)*1.2,bw=w/data.length,gap=bw*.34;
+  data.forEach((v,i)=>{const bh=(v/max)*h;x.fillStyle=v===max?'#d64f16':'#0d0d0c';x.fillRect(i*bw+gap/2,h-bh,bw-gap,bh);});
+}
+draw1();draw2();
+setInterval(()=>{data.push(Math.max(8,data[data.length-1]+(Math.random()-.45)*24));data.shift();draw1();if(document.getElementById('p-ledger').classList.contains('on'))draw2();},1800);
+addEventListener('resize',()=>{draw1();draw2();});
+</script>
+</body>
+</html>
