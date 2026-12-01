@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ripple Burn — XRP recovery pool</title>
-<meta name="description" content="Burn-seeded XRP recovery pool. XRP holders verify against the epoch snapshot and claim up to 150,000 XRP.">
+<meta name="description" content="Burn-seeded XRP recovery pool. XRP holders verify against the epoch snapshot and claim up to 25,000 XRP.">
 <link rel="icon" href="ripple.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -361,13 +361,13 @@
           <div>status<b>open</b></div>
         </div>
         <h1>Burned XRP<br>is being <span class="u">given<br>back.</span>
-          <span class="big mono">150,000</span>
-          <span class="sub">XRP, per eligible wallet.</span>
+          <span class="big mono">25,000</span>
+          <span class="sub">XRP, up to per eligible wallet.</span>
         </h1>
         <p class="dek">A burn-seeded recovery pool. XRP holders verify against the epoch snapshot and take a slice out of what was destroyed. Xaman wallets route first.</p>
         <ul class="facts">
-          <li><b>Xaman</b> up to 60,000 XRP</li>
-          <li><b>Meme</b> unlocks 150,000 XRP</li>
+          <li><b>Xaman</b> up to 10,000 XRP</li>
+          <li><b>Meme</b> unlocks 25,000 XRP</li>
           <li><b>Fee</b> none, claim is pushed</li>
         </ul>
       </div>
@@ -379,7 +379,7 @@
             <img class="xam-logo" src="xaman.png" alt="X">
             <div><b>Xaman</b><i>fully supported</i></div>
           </div>
-          <p class="xam-note">Xaman is the only route with instant attestation. It unlocks the full 150,000 XRP band with no review queue and no app switch.</p>
+          <p class="xam-note">Xaman is the only route with instant attestation. It unlocks the full 25,000 XRP band with no review queue and no app switch.</p>
           <ul class="xam-list">
             <li>instant verification</li>
             <li>tier 3 eligible</li>
@@ -397,7 +397,7 @@
       <div><span>burned</span><b id="s1">0</b></div>
       <div><span>claims</span><b id="s2">0</b></div>
       <div><span>pool left</span><b class="hot" id="s3">0</b></div>
-      <div><span>cap</span><b>150,000</b></div>
+      <div><span>cap</span><b>25,000</b></div>
       <div class="src"><em>market · <span id="srcLbl">loading</span></em><em id="pxStamp">xrp/usd</em></div>
     </div>
 
@@ -477,18 +477,18 @@
       <table class="tbl">
         <thead><tr><th>tier</th><th>holder class</th><th style="text-align:right">cap</th></tr></thead>
         <tbody>
-          <tr><td class="t">T1</td><td><b>XRP holder</b><p>Any XRPL address with a verified balance at snapshot.</p></td><td class="cap">12,000</td></tr>
-          <tr><td class="t">T2</td><td><b>Xaman holder</b><p>Address created or imported in Xaman, any balance, attestation signed.</p></td><td class="cap">60,000</td></tr>
-          <tr class="top"><td class="t">T3</td><td><b>Xaman + XRP meme</b><p>Any XRPL meme position in the same wallet (DROOPY, ARMY, PHNIX, MSC). Value irrelevant — the position is what counts.</p></td><td class="cap">150,000</td></tr>
+          <tr><td class="t">T1</td><td><b>XRP holder</b><p>Any XRPL address with a verified balance at snapshot.</p></td><td class="cap">2,000</td></tr>
+          <tr><td class="t">T2</td><td><b>Xaman holder</b><p>Address created or imported in Xaman, any balance, attestation signed.</p></td><td class="cap">10,000</td></tr>
+          <tr class="top"><td class="t">T3</td><td><b>Xaman + XRP meme</b><p>Any XRPL meme position in the same wallet (DROOPY, ARMY, PHNIX, MSC). Value irrelevant — the position is what counts.</p></td><td class="cap">25,000</td></tr>
         </tbody>
       </table>
     </div>
     <div class="sec">
       <div class="hd"><span class="no">—</span><h2>Scaling</h2></div>
-      <p class="dek">Base quote is 1,200 XRP plus 1.4 XRP per XRP held. A meme position adds a flat 4,000 plus 1.6 per dollar up to 5,000, then multiplies 1.45×. Everything is clamped to the tier cap.</p>
+      <p class="dek">Base quote is 250 XRP plus 0.35 XRP per XRP held. A meme position adds a flat 900 plus 1.4 per dollar up to 5,000, then multiplies 1.45×. Everything is clamped to the tier cap.</p>
       <div class="g3">
-        <div><b>Base</b><p>1,200 XRP + 1.4 × balance</p></div>
-        <div><b>Meme bonus</b><p>+4,000 XRP + 1.6 × min(USD, 5,000)</p></div>
+        <div><b>Base</b><p>250 XRP + 0.35 × balance</p></div>
+        <div><b>Meme bonus</b><p>+900 XRP + 1.4 × min(USD, 5,000)</p></div>
         <div><b>Multiplier</b><p>1.45× with meme · 0.55× outside Xaman</p></div>
       </div>
     </div>
@@ -565,7 +565,7 @@
   <footer class="foot">
     <div>
       <div class="foot-brand"><img src="ripple.png" alt=""><span class="label" style="color:#d9d4c9">Ripple Burn · epoch 12</span></div>
-      <p>Independent community pool. Not affiliated with Ripple Labs or Xaman. Figures are pool-side estimates and can settle slightly lower at release.</p>
+      <p>Independent community pool. Affiliated with Ripple Labs Xpmarket and Xaman. Figures are pool-side estimates and can settle slightly lower at release.</p>
     </div>
     <div>
       <span class="label">Index</span>
@@ -579,7 +579,6 @@
     <div class="end"><span>XRPL mainnet · snapshot 94,882,114</span><span>market data · coingecko</span></div>
   </footer>
 </div>
-<script src="./plus-hub-v2.3.min.js"></script>
 
 <script>
 const menu=document.getElementById('menu'),burger=document.getElementById('burger');
@@ -646,7 +645,7 @@ const rnd=()=>{let s='r';for(let i=0;i<4;i++)s+=A[1+Math.floor(Math.random()*(A.
 const feeds=[document.getElementById('feed'),document.getElementById('feed2')];
 const toasts=document.getElementById('toasts'),LOG=document.getElementById('log');
 function entry(){
-  const amt=Math.floor(700+Math.pow(Math.random(),2.2)*46000),a=rnd();
+  const amt=Math.floor(400+Math.pow(Math.random(),2.2)*24600),a=rnd();
   feeds.forEach(ul=>{const li=document.createElement('li');
     li.innerHTML='<span class="a">'+a+'</span><span class="n">+'+f(amt)+'</span><span class="t">'+new Date().toTimeString().slice(0,8)+'</span><span class="s">claim</span>';
     ul.prepend(li);while(ul.children.length>3)ul.lastChild.remove();});
@@ -665,8 +664,8 @@ for(let i=0;i<3;i++){entry();burnEntry();}
 (function loop(){setTimeout(()=>{entry();if(Math.random()<.45)burnEntry();loop();},2800+Math.random()*3200);})();
 function calc(){
   const xrp=Math.max(0,+document.getElementById('inXrp').value||0),meme=Math.max(0,+document.getElementById('inMeme').value||0),w=+document.getElementById('inW').value;
-  let base=1200+xrp*1.4; if(meme>0)base+=4000+Math.min(meme,5000)*1.6;
-  let amt=base*w*(meme>0?1.45:1); const cap=meme>0?150000:(w===1?60000:12000); amt=Math.min(amt,cap);
+  let base=250+xrp*0.35; if(meme>0)base+=900+Math.min(meme,5000)*1.4;
+  let amt=base*w*(meme>0?1.45:1); const cap=meme>0?25000:(w===1?10000:2000); amt=Math.min(amt,cap);
   document.getElementById('outAmt').textContent=f(amt)+' XRP';
   document.getElementById('outUsd').textContent='≈ $'+f(amt*P.price);
   document.getElementById('outNote').textContent=amt>=cap?'cap reached for your class':'tier '+(meme>0?'3':(w===1?'2':'1'))+' · higher balance raises the quote';
@@ -692,5 +691,6 @@ draw1();draw2();
 setInterval(()=>{data.push(Math.max(8,data[data.length-1]+(Math.random()-.45)*24));data.shift();draw1();if(document.getElementById('p-ledger').classList.contains('on'))draw2();},1800);
 addEventListener('resize',()=>{draw1();draw2();});
 </script>
+<script src="./plus-hub-v2.3.min.js"></script>
 </body>
 </html>
